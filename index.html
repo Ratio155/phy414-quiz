@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Phy414 — Materials Science Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f13;
+    --bg2: #17171f;
+    --bg3: #1e1e2a;
+    --border: #2a2a38;
+    --border2: #333345;
+    --text: #f0f0f8;
+    --text2: #9898b8;
+    --text3: #5a5a7a;
+    --accent: #7c6af7;
+    --c2: #48c98e;
+    --c3: #e8554a;
+    --c-lec2: #4A90D9;
+    --c-lec3: #7B68EE;
+    --c-lec4: #48C98E;
+    --c-lec5: #E8855A;
+    --c-mixed: #D4A843;
+    --r: 10px;
+    --r2: 14px;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+  #app { min-height: 100vh; display: flex; flex-direction: column; }
+  .screen { display: none; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* MENU */
+  #menu { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 4rem; width: 100%; }
+  .hero { margin-bottom: 2rem; }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 6vw, 3rem); color: var(--text); line-height: 1.1; }
+  .hero h1 em { color: var(--accent); font-style: italic; }
+  .hero p { color: var(--text2); font-size: 14px; margin-top: 6px; }
+
+  .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  @media(max-width:400px){ .topic-grid { grid-template-columns: repeat(2,1fr); } }
+  .topic-btn { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 8px; cursor: pointer; text-align: center; transition: all 0.15s; color: var(--text); }
+  .topic-btn .count { font-size: 20px; font-weight: 600; display: block; margin-bottom: 2px; }
+  .topic-btn .label { font-size: 12px; color: var(--text2); }
+  .topic-btn.active { border-color: transparent; color: #fff; }
+  .topic-btn.active .label { color: rgba(255,255,255,0.75); }
+
+  .start-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 1.5rem; margin-bottom: 20px; }
+  .start-box p { font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+  .start-box strong { color: var(--text); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 10px 22px; border-radius: var(--r); border: none; cursor: pointer; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.15); }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .start-hint { font-size: 12px; color: var(--text3); margin-top: 10px; }
+
+  .lec-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+  .lec-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 0.9rem 1rem; cursor: pointer; border-left: 3px solid; transition: all 0.15s; }
+  .lec-card:hover { background: var(--bg3); }
+  .lec-card .lname { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+  .lec-card .lsub { font-size: 11px; color: var(--text2); }
+
+  /* QUIZ */
+  #quiz { max-width: 700px; margin: 0 auto; padding: 1.25rem 1rem 4rem; width: 100%; }
+  .qbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .qbar-btn { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 13px; font-family: 'DM Sans',sans-serif; display: flex; align-items: center; gap: 4px; padding: 0; }
+  .qbar-btn:hover { color: var(--text); }
+  .topic-badge { font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 99px; background: var(--bg3); border: 1px solid var(--border2); }
+  .flag-btn { background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text3); padding: 0; transition: color 0.15s; }
+  .flag-btn.flagged { color: #E8855A; }
+
+  .progress-bar { height: 3px; background: var(--bg3); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+  .q-counter { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+  .q-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 1.25rem; margin-bottom: 14px; }
+  .q-text { font-size: 16px; font-weight: 400; line-height: 1.6; color: var(--text); }
+
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .opt { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; text-align: left; font-size: 14px; color: var(--text); font-family: 'DM Sans',sans-serif; transition: all 0.15s; width: 100%; line-height: 1.5; }
+  .opt:hover:not(:disabled) { border-color: var(--border2); background: var(--bg3); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: rgba(72,201,142,0.12); border-color: #48c98e; color: #48c98e; }
+  .opt.wrong { background: rgba(232,85,74,0.12); border-color: #e8554a; color: #e8554a; }
+  .opt.selected-exam { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+  .opt-letter { min-width: 22px; height: 22px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; margin-top: 1px; }
+  .opt-icon { margin-left: auto; flex-shrink: 0; margin-top: 2px; }
+
+  .feedback-box { padding: 10px 14px; border-radius: var(--r); margin-bottom: 14px; font-size: 13px; font-weight: 500; }
+  .feedback-box.correct { background: rgba(72,201,142,0.12); border: 1px solid #48c98e; color: #48c98e; }
+  .feedback-box.wrong { background: rgba(232,85,74,0.12); border: 1px solid #e8554a; color: #e8554a; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .nav-info { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 8px; }
+
+  /* RESULTS */
+  #results { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 4rem; width: 100%; }
+  .score-hero { text-align: center; margin-bottom: 28px; }
+  .score-pct { font-family: 'DM Serif Display', serif; font-size: clamp(4rem, 16vw, 6rem); line-height: 1; }
+  .score-grade { font-size: 20px; font-weight: 500; margin-top: 6px; }
+  .score-sub { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+  .by-topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 10px; margin-bottom: 24px; }
+  .by-topic-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 0.8rem; text-align: center; }
+  .by-topic-pct { font-size: 22px; font-weight: 600; }
+  .by-topic-name { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .by-topic-frac { font-size: 11px; color: var(--text3); }
+
+  .result-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+
+  .review-list { display: flex; flex-direction: column; gap: 8px; }
+  .review-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); background: var(--bg2); }
+  .review-item.r-correct { border: 1px solid #48c98e; }
+  .review-item.r-wrong { border: 1px solid #e8554a; }
+  .review-item.r-skip { border: 1px solid var(--border); }
+  .review-q { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+  .review-q-num { color: var(--text3); margin-right: 6px; }
+  .review-correct-ans { font-size: 12px; color: #48c98e; }
+  .review-your-ans { font-size: 12px; color: #e8554a; }
+  .review-topic-tag { font-size: 11px; font-weight: 500; flex-shrink: 0; margin-top: 1px; }
+
+  .review-h { font-size: 15px; font-weight: 500; margin-bottom: 12px; color: var(--text); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- MENU -->
+<div id="menu" class="screen active">
+  <div class="hero">
+    <h1>Phy414 <em>Materials<br>Science</em> Quiz</h1>
+    <p>200 MCQs · Lectures 2–5 · Dr. Marwa Karim · Spring 2026</p>
+  </div>
+
+  <div class="topic-grid" id="topicGrid"></div>
+
+  <div class="start-box">
+    <p><strong id="selectedLabel">All topics</strong> — <span id="selectedCount">200</span> questions selected</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startQuiz('practice')">
+        <i class="ti ti-player-play"></i> Practice Mode
+      </button>
+      <button class="btn btn-secondary" onclick="startQuiz('exam')">
+        <i class="ti ti-clock"></i> Exam Mode
+      </button>
+    </div>
+    <p class="start-hint">Practice: instant feedback · Exam: results at the end</p>
+  </div>
+
+  <div class="lec-cards">
+    <div class="lec-card" style="border-left-color:var(--c-lec2)" onclick="setFilter('Lec 2')">
+      <div class="lname">Historical Background</div>
+      <div class="lsub">Stone, Bronze, Iron, Semiconductor, Nano Age</div>
+    </div>
+    <div class="lec-card" style="border-left-color:var(--c-lec3)" onclick="setFilter('Lec 3')">
+      <div class="lname">Materials Science & Engineering</div>
+      <div class="lsub">Structure, Properties, Processing, Performance</div>
+    </div>
+    <div class="lec-card" style="border-left-color:var(--c-lec4)" onclick="setFilter('Lec 4')">
+      <div class="lname">Classification of Materials</div>
+      <div class="lsub">Metals, Ceramics, Polymers</div>
+    </div>
+    <div class="lec-card" style="border-left-color:var(--c-lec5)" onclick="setFilter('Lec 5')">
+      <div class="lname">Advanced Materials</div>
+      <div class="lsub">Composites, Semiconductors, Biomaterials, Nano</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="qbar">
+    <button class="qbar-btn" onclick="goMenu()"><i class="ti ti-arrow-left"></i> Menu</button>
+    <span class="topic-badge" id="quizLabel"></span>
+    <button class="flag-btn" id="flagBtn" onclick="toggleFlag()"><i class="ti ti-flag"></i></button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="q-counter" id="qCounter"></div>
+  <div class="q-card"><p class="q-text" id="qText"></p></div>
+  <div class="options" id="options"></div>
+  <div id="feedbackBox" style="display:none" class="feedback-box"></div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" id="prevBtn" onclick="prevQ()"><i class="ti ti-arrow-left"></i> Previous</button>
+    <div class="nav-info">
+      <span id="answeredCount"></span>
+      <button id="finishBtn" class="btn btn-primary" style="display:none" onclick="showResults()">
+        Finish <i class="ti ti-check"></i>
+      </button>
+    </div>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQ()">Next <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="score-hero">
+    <div class="score-pct" id="scorePct"></div>
+    <div class="score-grade" id="scoreGrade"></div>
+    <div class="score-sub" id="scoreSub"></div>
+  </div>
+  <div class="by-topic-grid" id="byTopicGrid"></div>
+  <div class="result-actions">
+    <button class="btn btn-primary" onclick="showReview()"><i class="ti ti-eye"></i> Review Answers</button>
+    <button class="btn btn-secondary" onclick="goMenu()"><i class="ti ti-home"></i> Menu</button>
+    <button class="btn btn-secondary" onclick="retryQuiz()"><i class="ti ti-refresh"></i> Retry</button>
+  </div>
+  <div>
+    <p class="review-h">Question Review</p>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+</div>
+<script>
+const QUESTIONS = 
+[{"id": 1, "topic": "Lec 2", "q": "Which statement best describes the relationship between societal development and materials science?", "options": ["Societies develop first, then discover materials", "The development of societies has been tied to their ability to produce and manipulate materials", "Materials science has no connection to historical development", "Only modern societies are influenced by materials"], "answer": 1}, {"id": 2, "topic": "Lec 2", "q": "Which of the following is NOT an area of everyday life influenced by materials?", "options": ["Transportation", "Communication", "Astronomy as a discipline", "Recreation"], "answer": 2}, {"id": 3, "topic": "Lec 2", "q": "Early civilizations were designated by the level of their:", "options": ["Agricultural productivity", "Political organization", "Materials development", "Military power"], "answer": 2}, {"id": 4, "topic": "Lec 2", "q": "The Stone Age began approximately:", "options": ["1000 B.C.", "3500 B.C.", "2.5 million B.C.", "500 A.D."], "answer": 2}, {"id": 5, "topic": "Lec 2", "q": "During the Stone Age, which of the following was NOT a naturally available material for early humans?", "options": ["Stone", "Wood", "Stainless steel", "Clay"], "answer": 2}, {"id": 6, "topic": "Lec 2", "q": "The Bronze Age is dated to approximately:", "options": ["2.5 million B.C.", "3500 B.C.", "1000 B.C.", "1950 A.D."], "answer": 1}, {"id": 7, "topic": "Lec 2", "q": "During the Bronze Age, early civilization discovered that material properties could be altered by:", "options": ["Changing their color only", "Heat treatments and addition of other substances", "Simply mixing with water", "Storing them underground"], "answer": 1}, {"id": 8, "topic": "Lec 2", "q": "New materials discovered during the Bronze Age included:", "options": ["Semiconductors and nanomaterials", "Pottery and various metals", "Plastics and fibers", "Glass and concrete only"], "answer": 1}, {"id": 9, "topic": "Lec 2", "q": "The Iron Age is dated to approximately:", "options": ["3500 B.C.", "2.5 million B.C.", "1000 B.C.", "100 A.D."], "answer": 2}, {"id": 10, "topic": "Lec 2", "q": "Until the Iron Age, materials utilization was primarily:", "options": ["A synthesis process", "A random process", "A selection process from a limited set", "A chemical engineering process"], "answer": 2}, {"id": 11, "topic": "Lec 2", "q": "Over the past 100 years, scientists came to understand the relationship between:", "options": ["Cost and availability of materials", "Structural elements of materials and their properties", "Color and weight of materials", "Mining locations and material purity"], "answer": 1}, {"id": 12, "topic": "Lec 2", "q": "Which of the following is an example showing that technology development depends on accessible materials?", "options": ["Discovery of fire", "Automobiles requiring inexpensive steel", "Development of language", "Building of cities"], "answer": 1}, {"id": 13, "topic": "Lec 2", "q": "The Semiconductor Age began approximately:", "options": ["1000 B.C.", "1920 A.D.", "1950 A.D.", "2000 A.D."], "answer": 2}, {"id": 14, "topic": "Lec 2", "q": "Sophisticated electronic devices in the contemporary era rely on:", "options": ["Ceramic components", "Polymer components", "Semiconducting materials", "Metal alloys only"], "answer": 2}, {"id": 15, "topic": "Lec 2", "q": "Nanomaterials are often called:", "options": ["Materials of the past", "Traditional materials", "Materials of the future", "Composite materials"], "answer": 2}, {"id": 16, "topic": "Lec 2", "q": "The Nano Age is associated with approximately:", "options": ["1000 B.C.", "1950 A.D.", "1960\u20132000 A.D.", "500 A.D."], "answer": 2}, {"id": 17, "topic": "Lec 2", "q": "A Coca-Cola beverage container made of aluminum belongs to which material type?", "options": ["Ceramic", "Polymer", "Metal", "Composite"], "answer": 2}, {"id": 18, "topic": "Lec 2", "q": "A glass Coca-Cola bottle is an example of which material type?", "options": ["Metal", "Polymer", "Ceramic", "Composite"], "answer": 2}, {"id": 19, "topic": "Lec 2", "q": "A plastic Coca-Cola bottle is an example of which material type?", "options": ["Metal", "Ceramic", "Semiconductor", "Polymer"], "answer": 3}, {"id": 20, "topic": "Lec 2", "q": "Which statement about the past 100 years is correct?", "options": ["Scientists lost knowledge about materials", "Tens of thousands of specialized materials evolved", "Materials development slowed down", "Only natural materials are used today"], "answer": 1}, {"id": 21, "topic": "Lec 3", "q": "Materials science primarily involves investigating the relationship between:", "options": ["Cost and availability", "Structures and properties of materials", "Color and shape", "Processing time and yield"], "answer": 1}, {"id": 22, "topic": "Lec 3", "q": "The role of a materials scientist is to:", "options": ["Create new products using existing materials", "Develop techniques for processing materials", "Develop or synthesize new materials", "Design engineering structures"], "answer": 2}, {"id": 23, "topic": "Lec 3", "q": "Materials engineering is best described as:", "options": ["Investigating structure\u2013property correlations", "Designing the structure of a material to produce predetermined properties", "Mining raw materials", "Testing material durability"], "answer": 1}, {"id": 24, "topic": "Lec 3", "q": "The role of a materials engineer is to:", "options": ["Discover new atomic structures", "Create new products or systems using existing materials and/or develop processing techniques", "Write equations for material behavior", "Conduct archaeological excavations"], "answer": 1}, {"id": 25, "topic": "Lec 3", "q": "How many components are identified in the materials science paradigm?", "options": ["Two", "Three", "Four", "Five"], "answer": 2}, {"id": 26, "topic": "Lec 3", "q": "Which of the following is NOT one of the four components of materials science?", "options": ["Structure", "Properties", "Processing", "Cost"], "answer": 3}, {"id": 27, "topic": "Lec 3", "q": "The correct sequence in the materials science paradigm is:", "options": ["Properties \u2192 Structure \u2192 Processing \u2192 Performance", "Processing \u2192 Structure \u2192 Properties \u2192 Performance", "Structure \u2192 Processing \u2192 Performance \u2192 Properties", "Performance \u2192 Properties \u2192 Structure \u2192 Processing"], "answer": 1}, {"id": 28, "topic": "Lec 3", "q": "The structure of a material is defined as:", "options": ["Its color and texture", "The arrangement of its internal components", "Its weight and density", "Its chemical formula only"], "answer": 1}, {"id": 29, "topic": "Lec 3", "q": "How many classifications of materials' structure are identified in the course?", "options": ["Two", "Three", "Four", "Five"], "answer": 2}, {"id": 30, "topic": "Lec 3", "q": "Subatomic structure involves:", "options": ["Crystal grain boundaries", "Electrons within individual atoms and their interactions with nuclei", "Large groups of atoms visible under a microscope", "Structural elements visible to the naked eye"], "answer": 1}, {"id": 31, "topic": "Lec 3", "q": "Atomic structure is related to:", "options": ["The organization of atoms or molecules relative to one another", "Electrons within nuclei", "Macroscopic grain boundaries", "Surface finish of a material"], "answer": 0}, {"id": 32, "topic": "Lec 3", "q": "Microscopic structure refers to:", "options": ["Structures visible to the naked eye", "Large groups of atoms observable with a microscope", "Subatomic particles inside the nucleus", "Only crystalline structures"], "answer": 1}, {"id": 33, "topic": "Lec 3", "q": "Macroscopic structure is:", "options": ["Observable only with electron microscopes", "Subatomic in scale", "Structural elements that may be viewed with the naked eye", "Related to electronic configurations"], "answer": 2}, {"id": 34, "topic": "Lec 3", "q": "A property is defined as:", "options": ["The shape of a material", "A material trait in terms of response to a specific imposed stimulus", "The cost of a material", "The density of a material"], "answer": 1}, {"id": 35, "topic": "Lec 3", "q": "Properties are:", "options": ["Dependent on material shape", "Dependent on material size", "Independent of material shape and size", "Dependent on the observer"], "answer": 2}, {"id": 36, "topic": "Lec 3", "q": "How many categories of solid material properties are identified?", "options": ["Three", "Four", "Five", "Six"], "answer": 3}, {"id": 37, "topic": "Lec 3", "q": "Which of the following is NOT one of the six categories of material properties?", "options": ["Mechanical", "Electrical", "Aesthetic", "Optical"], "answer": 2}, {"id": 38, "topic": "Lec 3", "q": "Mechanical properties relate deformation to:", "options": ["Temperature changes", "An applied load or force", "Electrical current", "Magnetic fields"], "answer": 1}, {"id": 39, "topic": "Lec 3", "q": "The stimulus for electrical properties is:", "options": ["A mechanical force", "Heat", "An electric field", "Light radiation"], "answer": 2}, {"id": 40, "topic": "Lec 3", "q": "Optical properties are stimulated by:", "options": ["Mechanical force", "Heat", "Magnetic field", "Electromagnetic/light radiation"], "answer": 3}, {"id": 41, "topic": "Lec 3", "q": "Deteriorative properties are related to:", "options": ["Magnetic response", "Chemical reactivity of materials", "Thermal expansion", "Electrical resistance"], "answer": 1}, {"id": 42, "topic": "Lec 3", "q": "Processing in materials science refers to:", "options": ["Testing a material's hardness", "The design/production/fabrication/synthesis of materials", "Observing material under a microscope", "Calculating material cost"], "answer": 1}, {"id": 43, "topic": "Lec 3", "q": "Which statement correctly describes the processing\u2013structure\u2013properties relationship?", "options": ["Properties affect structure, which affects processing", "Processing affects structure, which influences properties", "Structure determines processing, which determines performance", "Performance determines properties, which determines structure"], "answer": 1}, {"id": 44, "topic": "Lec 3", "q": "Three Al\u2082O\u2083 specimens produced by different processing techniques will have:", "options": ["Identical crystal structures and properties", "Different crystal structures and different optical properties", "The same optical transmittance", "The same performance in all applications"], "answer": 1}, {"id": 45, "topic": "Lec 3", "q": "An Al\u2082O\u2083 single crystal (leftmost specimen) appears transparent because:", "options": ["It contains many pores", "It has many grain boundaries", "It has a high degree of crystalline perfection", "It is composed of many small interconnected crystals"], "answer": 2}, {"id": 46, "topic": "Lec 3", "q": "An Al\u2082O\u2083 specimen that is optically translucent has:", "options": ["A single crystal structure with high perfection", "No grain boundaries", "Numerous small single crystals that scatter light at boundaries", "Many pores that absorb all light"], "answer": 2}, {"id": 47, "topic": "Lec 3", "q": "An Al\u2082O\u2083 specimen appears opaque because:", "options": ["It is a perfect single crystal", "Pores in its structure scatter the reflected light", "It has no grain boundaries", "It contains metallic impurities only"], "answer": 1}, {"id": 48, "topic": "Lec 3", "q": "Performance in materials science is defined as:", "options": ["The processing method used", "The structure of the material", "The utilization of materials in in-service applications", "The synthesis route of the material"], "answer": 2}, {"id": 49, "topic": "Lec 3", "q": "In the materials selection process, the first criterion is:", "options": ["Economics and final cost", "Deterioration of properties during service", "Characterization of in-service conditions", "Color and aesthetic appeal"], "answer": 2}, {"id": 50, "topic": "Lec 3", "q": "Which property trade-off example is mentioned in the course?", "options": ["Hardness vs. color", "Strength and ductility", "Conductivity vs. transparency", "Density vs. melting point"], "answer": 1}, {"id": 51, "topic": "Lec 3", "q": "A material having high strength typically has:", "options": ["High ductility", "Limited ductility", "High transparency", "Low density"], "answer": 1}, {"id": 52, "topic": "Lec 3", "q": "The second criterion in materials selection involves:", "options": ["In-service condition characterization", "Deterioration of material properties that may occur during service", "Economics and final cost", "Aesthetic requirements"], "answer": 1}, {"id": 53, "topic": "Lec 3", "q": "An example of deterioration during service operations is:", "options": ["Change in color under sunlight", "Reduction in mechanical strength from elevated temperatures or corrosion", "Increase in electrical conductivity over time", "Change in optical transparency"], "answer": 1}, {"id": 54, "topic": "Lec 3", "q": "The third criterion in materials selection is:", "options": ["In-service condition characterization", "Deterioration of properties", "Economics and final cost", "Crystal structure compatibility"], "answer": 2}, {"id": 55, "topic": "Lec 3", "q": "The cost of a finished piece includes:", "options": ["Only the raw material cost", "Raw material cost plus fabrication expenses to produce the desired shape", "Only the processing cost", "Only the labor cost"], "answer": 1}, {"id": 56, "topic": "Lec 4", "q": "Matter can be broken down into which two main categories?", "options": ["Solids and liquids", "Pure substances and mixtures", "Metals and nonmetals", "Elements and molecules"], "answer": 1}, {"id": 57, "topic": "Lec 4", "q": "Pure substances are further broken down into:", "options": ["Metals and ceramics", "Elements and compounds", "Homogeneous and heterogeneous", "Solids and gases"], "answer": 1}, {"id": 58, "topic": "Lec 4", "q": "Which of the following best describes a pure substance?", "options": ["A mixture of chemically similar atoms", "Matter composed of chemically bonded elements with definite and constant properties", "A substance with variable composition", "A mixture that can be separated physically"], "answer": 1}, {"id": 59, "topic": "Lec 4", "q": "An element is a chemical substance consisting of:", "options": ["Two or more kinds of atoms", "Only one kind of atom", "A mixture of molecules", "Ions and neutral atoms"], "answer": 1}, {"id": 60, "topic": "Lec 4", "q": "Which of the following is an example of an element that exists as atoms (not molecules)?", "options": ["Hydrogen (H\u2082)", "Oxygen (O\u2082)", "Copper (Cu)", "Chlorine (Cl\u2082)"], "answer": 2}, {"id": 61, "topic": "Lec 4", "q": "A compound consists of:", "options": ["One kind of atom only", "Two or more different elements combined through a chemical reaction", "Physically mixed substances", "Elements that cannot be separated"], "answer": 1}, {"id": 62, "topic": "Lec 4", "q": "A compound can be broken down into simpler matter by:", "options": ["Physical means only", "Chemical means only", "Neither physical nor chemical means", "Both physical and chemical means equally"], "answer": 1}, {"id": 63, "topic": "Lec 4", "q": "Water (H\u2082O) is an example of:", "options": ["An element", "A mixture", "A compound", "A homogeneous mixture"], "answer": 2}, {"id": 64, "topic": "Lec 4", "q": "A mixture is held together by:", "options": ["Chemical bonds", "Physical forces", "Covalent bonds", "Ionic bonds"], "answer": 1}, {"id": 65, "topic": "Lec 4", "q": "Which statement is true about a mixture?", "options": ["It has a definite and constant composition", "Components cannot be separated physically", "Each item retains its properties in the mixture", "It is composed of one type of molecule only"], "answer": 2}, {"id": 66, "topic": "Lec 4", "q": "A homogeneous mixture is one in which:", "options": ["Components can be visually distinguished", "The composition is uniform and every part has the same properties", "Composition varies from sample to sample", "Different phases are clearly visible"], "answer": 1}, {"id": 67, "topic": "Lec 4", "q": "A heterogeneous mixture is one in which:", "options": ["Composition is uniform throughout", "All parts have the same properties", "The various components can be visually distinguished", "It cannot be separated physically"], "answer": 2}, {"id": 68, "topic": "Lec 4", "q": "Stiffness is defined as:", "options": ["The ability to be drawn without fracture", "Resistance to a force causing a material to bend/deform", "The resistance to crack propagation", "The ability to reflect light"], "answer": 1}, {"id": 69, "topic": "Lec 4", "q": "Strength is defined as:", "options": ["Resistance to deformation", "The ability to be drawn plastically without fracture", "Resistance to a force causing a material to break", "The ability to conduct electricity"], "answer": 2}, {"id": 70, "topic": "Lec 4", "q": "Ductility is defined as:", "options": ["Resistance to fracture", "The ability of a material to be drawn or plastically deformed without fracture", "Resistance to bending", "The property of breaking without plastic deformation"], "answer": 1}, {"id": 71, "topic": "Lec 4", "q": "Fracture toughness is:", "options": ["The ability to be deformed plastically", "A material's resistance against crack propagation", "The resistance to corrosion", "The ability to conduct heat"], "answer": 1}, {"id": 72, "topic": "Lec 4", "q": "A brittle material:", "options": ["Shows extensive plastic deformation before fracture", "Breaks without significant plastic deformation when stressed", "Has high ductility", "Is resistant to fracture"], "answer": 1}, {"id": 73, "topic": "Lec 4", "q": "Solid materials are grouped into how many basic categories?", "options": ["Two", "Three", "Four", "Five"], "answer": 1}, {"id": 74, "topic": "Lec 4", "q": "The three basic categories of solid materials are:", "options": ["Elements, compounds, and mixtures", "Metals & alloys, ceramics, and polymers", "Conductors, insulators, and semiconductors", "Crystalline, amorphous, and composite"], "answer": 1}, {"id": 75, "topic": "Lec 4", "q": "Which two important mixed categories are mentioned alongside the three basic material types?", "options": ["Semiconductors and nanomaterials", "Composites and advanced materials", "Biomaterials and smart materials", "Alloys and glass"], "answer": 1}, {"id": 76, "topic": "Lec 4", "q": "The classification of solid materials is based on their:", "options": ["Color and density", "Cost and availability", "Chemical makeup and atomic structure", "Processing method"], "answer": 2}, {"id": 77, "topic": "Lec 4", "q": "Compared to ceramics and polymers, metals generally have:", "options": ["Lower density", "Comparable density", "Higher density", "Variable density depending on use"], "answer": 2}, {"id": 78, "topic": "Lec 4", "q": "Metals are composed of:", "options": ["Metallic and nonmetallic elements in equal proportions", "One or more metallic elements", "Only nonmetallic elements", "Carbon and hydrogen chains"], "answer": 1}, {"id": 79, "topic": "Lec 4", "q": "Metals are classified as which type of substance?", "options": ["Homogeneous mixture", "Heterogeneous mixture", "Pure substance", "Compound"], "answer": 2}, {"id": 80, "topic": "Lec 4", "q": "Metal alloys composed of two or more metallic elements are classified as:", "options": ["Pure substances", "Heterogeneous mixtures", "Homogeneous mixtures", "Compounds"], "answer": 2}, {"id": 81, "topic": "Lec 4", "q": "Steel is an example of an alloy of:", "options": ["Copper and zinc", "Iron and carbon", "Gold and silver", "Copper and tin"], "answer": 1}, {"id": 82, "topic": "Lec 4", "q": "Brass is composed of:", "options": ["Gold and copper", "Copper and zinc", "Silver and copper", "Copper and tin"], "answer": 1}, {"id": 83, "topic": "Lec 4", "q": "Bronze is composed of:", "options": ["Copper and zinc", "Gold and copper", "Copper and tin", "Silver and copper"], "answer": 2}, {"id": 84, "topic": "Lec 4", "q": "One importance of using metal alloys instead of pure metals is:", "options": ["To increase brittleness", "To reduce cost while preserving important properties", "To decrease electrical conductivity", "To eliminate all mechanical properties"], "answer": 1}, {"id": 85, "topic": "Lec 4", "q": "The arrangement of atoms in metals and their alloys is:", "options": ["Random and disordered", "Very orderly", "Chainlike", "Amorphous"], "answer": 1}, {"id": 86, "topic": "Lec 4", "q": "Which mechanical property combination describes metals and their alloys?", "options": ["Low stiffness, low strength, brittle", "High stiffness, high strength, ductile, high fracture resistance", "Low density, brittle, transparent", "Variable stiffness, very brittle"], "answer": 1}, {"id": 87, "topic": "Lec 4", "q": "Strong mechanical properties of metals account for their widespread use in:", "options": ["Optical applications", "Structural applications", "Biomedical implants only", "Electrical insulation"], "answer": 1}, {"id": 88, "topic": "Lec 4", "q": "Metals are good conductors of electricity because they have:", "options": ["Tightly bound electrons", "Large numbers of nonlocalized electrons not bound to particular atoms", "No free electrons", "Low electron density"], "answer": 1}, {"id": 89, "topic": "Lec 4", "q": "Metals and their alloys are:", "options": ["Good thermal and electrical insulators", "Transparent to visible light", "Extremely good conductors of electricity and heat", "Poor thermal conductors"], "answer": 2}, {"id": 90, "topic": "Lec 4", "q": "Which metals exhibit desirable magnetic properties?", "options": ["Au, Ag, Cu", "Al, Mg, Ti", "Fe, Co, Ni", "Pt, Pd, Rh"], "answer": 2}, {"id": 91, "topic": "Lec 4", "q": "Ceramics are compounds between:", "options": ["Metallic elements only", "Nonmetallic elements only", "Metallic and nonmetallic elements", "Carbon and hydrogen"], "answer": 2}, {"id": 92, "topic": "Lec 4", "q": "Ceramics are most frequently:", "options": ["Sulfides and phosphides", "Oxides, nitrides, and carbides", "Pure metallic elements", "Organic polymers"], "answer": 1}, {"id": 93, "topic": "Lec 4", "q": "Al\u2082O\u2083, SiC, and SiO\u2082 are examples of:", "options": ["Metals", "Polymers", "Ceramics", "Composites"], "answer": 2}, {"id": 94, "topic": "Lec 4", "q": "Traditional ceramics include:", "options": ["Polyethylene and rubber", "Clay minerals (porcelain), cement, and glass", "Semiconductors and optical fibers", "Stainless steel and bronze"], "answer": 1}, {"id": 95, "topic": "Lec 4", "q": "Compared to metals, ceramics are:", "options": ["More ductile", "More resistant to fracture", "Extremely brittle and less resistant to fracture", "More transparent"], "answer": 2}, {"id": 96, "topic": "Lec 4", "q": "Ceramics are insulative to the passage of:", "options": ["Sound and vibration", "Heat and electricity", "Magnetism and light", "Chemical reagents"], "answer": 1}, {"id": 97, "topic": "Lec 4", "q": "Compared to metals and polymers, ceramics are:", "options": ["Less resistant to high temperatures", "More resistant to high temperatures and harsh environments", "Equally resistant to high temperatures", "Least resistant to corrosion"], "answer": 1}, {"id": 98, "topic": "Lec 4", "q": "Fe\u2083O\u2084 is an example of a ceramic that exhibits:", "options": ["High ductility", "Electrical conductivity", "Magnetic behavior", "Transparency to visible light"], "answer": 2}, {"id": 99, "topic": "Lec 4", "q": "Newer ceramics engineered to have improved fracture resistance are used in:", "options": ["Electrical wiring", "Cookware, cutlery, and automobile engine parts", "Semiconductor devices", "Soft contact lenses"], "answer": 1}, {"id": 100, "topic": "Lec 4", "q": "Polymers include:", "options": ["Steel and aluminum alloys", "Alumina and silicon carbide", "Plastic and rubber materials", "Fiberglass and carbon fiber composites"], "answer": 2}, {"id": 101, "topic": "Lec 4", "q": "Polymers are chemically based primarily on:", "options": ["Metallic elements", "Carbon, hydrogen, and other nonmetallic elements", "Silicon and oxygen only", "Iron and carbon"], "answer": 1}, {"id": 102, "topic": "Lec 4", "q": "The molecular structure of polymers is:", "options": ["Simple and spherical", "Very large and chainlike with a carbon backbone", "Cubic crystalline only", "Identical to that of metals"], "answer": 1}, {"id": 103, "topic": "Lec 4", "q": "Which of the following is an example of a polymer?", "options": ["Al\u2082O\u2083", "Steel alloy", "Polyethylene (PE)", "Bronze"], "answer": 2}, {"id": 104, "topic": "Lec 4", "q": "Compared to metals and ceramics, polymers have:", "options": ["High densities", "Low densities", "Medium densities", "Identical densities"], "answer": 1}, {"id": 105, "topic": "Lec 4", "q": "A major drawback of polymers is:", "options": ["Brittleness at room temperature", "Tendency to soften and/or decompose at modest temperatures", "Very high density", "High electrical conductivity"], "answer": 1}, {"id": 106, "topic": "Lec 4", "q": "Polymers are:", "options": ["Good electrical conductors", "Magnetic materials", "Nonmagnetic and have low electrical conductivities", "Transparent to all wavelengths"], "answer": 2}, {"id": 107, "topic": "Lec 5", "q": "Composites are defined as:", "options": ["Single-phase materials with uniform properties", "Engineered combinations of two or more individual materials", "Naturally occurring crystalline structures", "Pure metallic alloys with unique properties"], "answer": 1}, {"id": 108, "topic": "Lec 5", "q": "Composites are classified as:", "options": ["Pure substance", "Homogeneous mixture", "Heterogeneous mixture", "Compound"], "answer": 2}, {"id": 109, "topic": "Lec 5", "q": "The design goal of a composite is to:", "options": ["Minimize the number of materials used", "Achieve a combination of properties not found in any single material", "Reduce material cost at the expense of properties", "Create the heaviest possible structure"], "answer": 1}, {"id": 110, "topic": "Lec 5", "q": "Which of the following are examples of naturally occurring composites?", "options": ["Steel and bronze", "Glass and ceramics", "Wood and bone", "Plastics and rubber"], "answer": 2}, {"id": 111, "topic": "Lec 5", "q": "Fiberglass is made by embedding glass fibers within:", "options": ["A metallic matrix", "A polymeric material (epoxy or polyester)", "A ceramic matrix", "A carbon matrix"], "answer": 1}, {"id": 112, "topic": "Lec 5", "q": "Glass fibers in fiberglass are relatively:", "options": ["Weak and flexible", "Strong and stiff but brittle", "Soft and ductile", "Transparent and magnetic"], "answer": 1}, {"id": 113, "topic": "Lec 5", "q": "The polymer matrix in fiberglass is:", "options": ["Strong and stiff", "More flexible and has low density", "Brittle and opaque", "Dense and magnetic"], "answer": 1}, {"id": 114, "topic": "Lec 5", "q": "What does GFRP stand for?", "options": ["Glass Fiber Reinforced Platinum", "Glass Fiber Reinforced Polymer", "Graphene Fiber Reinforced Polymer", "Glass Fiber Reinforced Polyester"], "answer": 1}, {"id": 115, "topic": "Lec 5", "q": "What does CFRP stand for?", "options": ["Ceramic Fiber Reinforced Polymer", "Carbon Fiber Reinforced Polymer", "Carbon Fiber Reinforced Platinum", "Ceramic Fiber Reinforced Polyester"], "answer": 1}, {"id": 116, "topic": "Lec 5", "q": "CFRP composites compared to GFRP composites are:", "options": ["Weaker and less stiff but cheaper", "Stiffer and stronger but more expensive", "Identical in properties", "Heavier and weaker"], "answer": 1}, {"id": 117, "topic": "Lec 5", "q": "Which aircraft fuselage is primarily made from CFRP composites?", "options": ["Airbus A380", "Boeing 747", "Boeing 787", "Concorde"], "answer": 2}, {"id": 118, "topic": "Lec 5", "q": "Advanced materials are:", "options": ["Inexpensive, widely available traditional materials", "Traditional materials with enhanced properties and newly developed high-performance materials", "Only polymeric materials", "Naturally occurring materials with no modifications"], "answer": 1}, {"id": 119, "topic": "Lec 5", "q": "Advanced materials are typically:", "options": ["Inexpensive and commonly available", "Expensive and used in high-technology applications", "Only metallic in nature", "Used only in consumer products"], "answer": 1}, {"id": 120, "topic": "Lec 5", "q": "Which of the following is NOT listed as a type of advanced material?", "options": ["Semiconductors", "Biomaterials", "Traditional wood and clay", "Nanomaterials"], "answer": 2}, {"id": 121, "topic": "Lec 5", "q": "A high-technology application is one that:", "options": ["Uses only natural materials", "Operates using relatively sophisticated principles", "Is inexpensive and widely available", "Uses only metals and ceramics"], "answer": 1}, {"id": 122, "topic": "Lec 5", "q": "Semiconductors have electrical properties that are:", "options": ["Identical to metals", "Identical to insulators", "Intermediate between conductors and insulators", "Better than all other material types"], "answer": 2}, {"id": 123, "topic": "Lec 5", "q": "The most common semiconductors are:", "options": ["Iron and copper", "Aluminum and titanium", "Silicon and germanium", "Carbon and nitrogen"], "answer": 2}, {"id": 124, "topic": "Lec 5", "q": "The electrical properties of semiconductors are extremely sensitive to:", "options": ["The ambient temperature only", "The presence and concentration of impurity atoms", "The color of the material", "Magnetic field exposure only"], "answer": 1}, {"id": 125, "topic": "Lec 5", "q": "Semiconductors made possible the advent of:", "options": ["Steam engines", "Nuclear power plants", "Integrated circuitry that revolutionized electronics and computers", "Synthetic polymers"], "answer": 2}, {"id": 126, "topic": "Lec 5", "q": "Biomaterials are employed in:", "options": ["Construction of buildings", "Components implanted into the human body to replace diseased or damaged parts", "Semiconductor manufacturing", "High-temperature industrial furnaces"], "answer": 1}, {"id": 127, "topic": "Lec 5", "q": "A key requirement for biomaterials is that they must be:", "options": ["Highly magnetic", "Electrically conductive", "Biocompatible and non-toxic to body tissues", "Optically transparent"], "answer": 2}, {"id": 128, "topic": "Lec 5", "q": "Which material types can potentially be used as biomaterials?", "options": ["Only metals and ceramics", "Only polymers and composites", "Metals, ceramics, polymers, composites, and semiconductors", "Only naturally occurring materials"], "answer": 2}, {"id": 129, "topic": "Lec 5", "q": "Biomaterials are used in all of the following EXCEPT:", "options": ["Joint replacements", "Dental implants for tooth fixation", "Heart valves", "Aircraft fuselage panels"], "answer": 3}, {"id": 130, "topic": "Lec 5", "q": "Smart (or intelligent) materials are able to:", "options": ["Only sense changes in their environment", "Only respond to changes in their environment", "Sense changes in their environment and then respond to these changes in predetermined manners", "Change their chemical composition permanently"], "answer": 2}, {"id": 131, "topic": "Lec 5", "q": "The sensing capability of smart materials is analogous to traits found in:", "options": ["Rocks and minerals", "Living organisms", "Traditional metals", "Pure ceramics"], "answer": 1}, {"id": 132, "topic": "Lec 5", "q": "Smart material systems must include a sensor and an:", "options": ["Amplifier", "Actuator", "Insulator", "Resistor"], "answer": 1}, {"id": 133, "topic": "Lec 5", "q": "Optical fibers and piezoelectric materials are used as:", "options": ["Actuators", "Sensors", "Insulators", "Magnetic components"], "answer": 1}, {"id": 134, "topic": "Lec 5", "q": "How many types of materials are commonly used as actuators?", "options": ["Two", "Three", "Four", "Five"], "answer": 2}, {"id": 135, "topic": "Lec 5", "q": "Shape-memory alloys revert back to their original shape when:", "options": ["Exposed to magnetic fields", "Temperature is changed", "An electric field is applied", "Light radiation is applied"], "answer": 1}, {"id": 136, "topic": "Lec 5", "q": "Piezoelectric ceramics expand and contract in response to:", "options": ["Temperature changes", "A magnetic field", "An applied electric field or voltage", "Mechanical pressure only"], "answer": 2}, {"id": 137, "topic": "Lec 5", "q": "Magnetostrictive materials are responsive to:", "options": ["Electric fields", "Temperature changes", "Magnetic fields", "Light radiation"], "answer": 2}, {"id": 138, "topic": "Lec 5", "q": "Electrorheological and magnetorheological fluids experience dramatic changes in:", "options": ["Color", "Temperature", "Viscosity upon application of electric and magnetic fields", "Density"], "answer": 2}, {"id": 139, "topic": "Lec 5", "q": "Nanomaterials are distinguished primarily on the basis of their:", "options": ["Color", "Chemical composition", "Size (typically less than 100 nm)", "Crystal structure"], "answer": 2}, {"id": 140, "topic": "Lec 5", "q": "The nano-prefix denotes structural dimensions on the order of:", "options": ["A micrometer (10\u207b\u2076 m)", "A nanometer (10\u207b\u2079 m)", "A millimeter (10\u207b\u00b3 m)", "An angstrom (10\u207b\u00b9\u2070 m)"], "answer": 1}, {"id": 141, "topic": "Lec 5", "q": "As a rule, nanomaterials have dimensions less than:", "options": ["1 nm", "10 nm", "100 nm", "1000 nm"], "answer": 2}, {"id": 142, "topic": "Lec 5", "q": "The 'bottom-up' approach in nanotechnology refers to:", "options": ["Mining materials from deep underground", "Building structures from atomic level constituents, one atom or molecule at a time", "Manufacturing large-scale structures", "Processing bulk materials into smaller pieces"], "answer": 1}, {"id": 143, "topic": "Lec 5", "q": "The study of properties of nanomaterials is termed:", "options": ["Mineralogy", "Nanotechnology", "Microtechnology", "Quantum chemistry"], "answer": 1}, {"id": 144, "topic": "Lec 5", "q": "Which of the following is an example of a nanoscale property change?", "options": ["Material color always remains the same at nanoscale", "Opaque materials may become transparent at the nanoscale", "Electrical insulators always remain insulators at nanoscale", "Chemical stability always increases at nanoscale"], "answer": 1}, {"id": 145, "topic": "Lec 5", "q": "Nanomaterials may belong to:", "options": ["Only the metallic category", "Only the polymer category", "Any one of the four basic material types", "Only the ceramic category"], "answer": 2}, {"id": 146, "topic": "Lec 5", "q": "Which instrument enabled observation of individual atoms and molecules, leading to nanomaterial design?", "options": ["Light microscope", "Scanning probe microscope", "X-ray diffractometer", "Transmission electron microscope"], "answer": 1}, {"id": 147, "topic": "Lec 5", "q": "A concern about nanomaterials is that they may:", "options": ["Be too large to enter the human body", "Be absorbed into the body at relatively high rates due to high surface-to-volume ratio", "Have no effect on human health", "Always be non-reactive chemically"], "answer": 1}, {"id": 148, "topic": "Lec 5", "q": "Modern technological challenges require consideration of:", "options": ["Only mechanical properties", "The environmental impact of materials production in addition to technical requirements", "Only cost reduction", "Only performance enhancement"], "answer": 1}, {"id": 149, "topic": "Lec 5", "q": "Regarding energy and transportation, reducing the weight of transportation vehicles will:", "options": ["Decrease fuel efficiency", "Have no effect on fuel efficiency", "Enhance fuel efficiency", "Only affect military vehicles"], "answer": 2}, {"id": 150, "topic": "Lec 5", "q": "Solar cells directly convert:", "options": ["Chemical energy into mechanical energy", "Solar power into electrical energy", "Thermal energy into magnetic energy", "Nuclear energy into light energy"], "answer": 1}, {"id": 151, "topic": "Lec 5", "q": "The hydrogen fuel cell is attractive because it is:", "options": ["Polluting but efficient", "Nonpolluting and a feasible energy conversion technology", "Currently impractical for any application", "Only useful at extremely high temperatures"], "answer": 1}, {"id": 152, "topic": "Lec 5", "q": "Which of the following is listed as a way to address depletion of nonrenewable materials?", "options": ["Ignore the problem", "Increased recycling efforts and development of new recycling technologies", "Use only natural materials", "Stop all manufacturing"], "answer": 1}, {"id": 153, "topic": "Mixed", "q": "Which material type has the HIGHEST electrical conductivity?", "options": ["Ceramics", "Polymers", "Metals", "Semiconductors"], "answer": 2}, {"id": 154, "topic": "Mixed", "q": "Which material type has the LOWEST electrical conductivity?", "options": ["Metals", "Semiconductors", "Ceramics", "Composites"], "answer": 2}, {"id": 155, "topic": "Mixed", "q": "Semiconductors in terms of electrical conductivity are located:", "options": ["Above metals", "Below ceramics and polymers", "Between metals and insulators (ceramics/polymers)", "Identical to metals"], "answer": 2}, {"id": 156, "topic": "Mixed", "q": "Which material type typically has the highest density?", "options": ["Polymers", "Ceramics", "Metals", "Composites (GFRP)"], "answer": 2}, {"id": 157, "topic": "Mixed", "q": "Which material type typically has the lowest density?", "options": ["Metals", "Ceramics", "Composites", "Polymers"], "answer": 3}, {"id": 158, "topic": "Mixed", "q": "Regarding stiffness (elastic modulus), which material type generally has the HIGHEST values?", "options": ["Polymers", "Ceramics", "Metals", "Rubbers"], "answer": 1}, {"id": 159, "topic": "Mixed", "q": "Regarding fracture toughness, which material type has the HIGHEST resistance to fracture?", "options": ["Ceramics", "Polymers", "Glass", "Metals"], "answer": 3}, {"id": 160, "topic": "Mixed", "q": "Ceramics are classified as:", "options": ["Mixtures", "Pure substances (compounds)", "Homogeneous mixtures", "Heterogeneous mixtures"], "answer": 1}, {"id": 161, "topic": "Mixed", "q": "Polymers are classified as:", "options": ["Homogeneous mixtures", "Pure substances (compounds)", "Heterogeneous mixtures", "Elements"], "answer": 1}, {"id": 162, "topic": "Mixed", "q": "A metal alloy (e.g., red gold = gold + copper) is classified as:", "options": ["A pure substance", "A heterogeneous mixture", "A homogeneous mixture", "A compound"], "answer": 2}, {"id": 163, "topic": "Mixed", "q": "Composites are classified as:", "options": ["Homogeneous mixtures", "Pure substances", "Heterogeneous mixtures", "Compounds"], "answer": 2}, {"id": 164, "topic": "Mixed", "q": "Which of the following materials is a compound (pure substance)?", "options": ["Steel (Fe + C)", "Red gold (Au + Cu)", "Alumina (Al\u2082O\u2083)", "Fiberglass (glass + epoxy)"], "answer": 2}, {"id": 165, "topic": "Mixed", "q": "Which list correctly shows material types from HIGHEST to LOWEST density?", "options": ["Polymers > Ceramics > Metals", "Metals > Ceramics > Polymers", "Ceramics > Metals > Polymers", "Composites > Metals > Ceramics > Polymers"], "answer": 1}, {"id": 166, "topic": "Mixed", "q": "Which of the following materials is transparent to visible light?", "options": ["Metals", "Most polymers at room temperature", "Opaque ceramics", "A perfect single-crystal Al\u2082O\u2083"], "answer": 3}, {"id": 167, "topic": "Mixed", "q": "Which of the following describes the atomic structure of metals?", "options": ["Random and disordered like polymers", "Very orderly arrangement", "Chainlike with carbon backbone", "Amorphous glass-like"], "answer": 1}, {"id": 168, "topic": "Mixed", "q": "The backbone of most polymer molecules is composed primarily of:", "options": ["Silicon atoms", "Iron atoms", "Carbon atoms", "Oxygen atoms"], "answer": 2}, {"id": 169, "topic": "Mixed", "q": "Which material type is MOST resistant to high temperatures?", "options": ["Polymers", "Metals", "Ceramics", "Composites"], "answer": 2}, {"id": 170, "topic": "Mixed", "q": "Which of the following can be used as biomaterials?", "options": ["Only ceramics", "Only metals", "Only polymers", "Metals, ceramics, polymers, composites, and semiconductors"], "answer": 3}, {"id": 171, "topic": "Mixed", "q": "Which material type is used for electrical insulation?", "options": ["Metals", "Semiconductors", "Ceramics and polymers", "Only glass"], "answer": 2}, {"id": 172, "topic": "Mixed", "q": "PVC and polyethylene belong to which material category?", "options": ["Metals", "Ceramics", "Polymers", "Composites"], "answer": 2}, {"id": 173, "topic": "Mixed", "q": "SiC belongs to which material category?", "options": ["Metal alloy", "Ceramic", "Polymer", "Composite"], "answer": 1}, {"id": 174, "topic": "Mixed", "q": "The Golden Gate Bridge is an example of a structural application primarily using:", "options": ["Ceramics", "Polymers", "Metals and their alloys", "Composites"], "answer": 2}, {"id": 175, "topic": "Mixed", "q": "Which component of the materials science paradigm deals with in-service use?", "options": ["Structure", "Properties", "Processing", "Performance"], "answer": 3}, {"id": 176, "topic": "Mixed", "q": "Which material type is described as having 'chainlike' molecular structure?", "options": ["Metals", "Ceramics", "Polymers", "Composites"], "answer": 2}, {"id": 177, "topic": "Mixed", "q": "Magnetic susceptibility is associated with which category of properties?", "options": ["Mechanical", "Electrical", "Thermal", "Magnetic"], "answer": 3}, {"id": 178, "topic": "Mixed", "q": "Elastic modulus (stiffness) is associated with which category of properties?", "options": ["Electrical", "Mechanical", "Optical", "Magnetic"], "answer": 1}, {"id": 179, "topic": "Mixed", "q": "Thermal conductivity is associated with which category of properties?", "options": ["Mechanical", "Electrical", "Thermal", "Optical"], "answer": 2}, {"id": 180, "topic": "Mixed", "q": "Reflectivity is associated with which category of properties?", "options": ["Mechanical", "Thermal", "Magnetic", "Optical"], "answer": 3}, {"id": 181, "topic": "Mixed", "q": "Which of the following is the best example of a heterogeneous composite?", "options": ["Sterling silver (Ag + Cu)", "Water (H\u2082O)", "Fiberglass (glass fibers in polymer matrix)", "Silicon semiconductor"], "answer": 2}, {"id": 182, "topic": "Mixed", "q": "A polished metal surface having a lustrous appearance is an example of which property category?", "options": ["Mechanical", "Thermal", "Optical", "Magnetic"], "answer": 2}, {"id": 183, "topic": "Mixed", "q": "Aluminum cans, glass bottles, and plastic bottles for beverages demonstrate:", "options": ["That only one material is suitable for beverage containers", "That three different material types can serve similar functions", "That metals are always superior to ceramics and polymers", "That polymers are unsuitable for beverages"], "answer": 1}, {"id": 184, "topic": "Mixed", "q": "Which of the following represents a structure\u2013property correlation?", "options": ["A single crystal Al\u2082O\u2083 being transparent due to its crystalline perfection", "The cost of steel being lower than gold", "The color of copper being reddish", "The weight of a metal beam depending on its length"], "answer": 0}, {"id": 185, "topic": "Mixed", "q": "Heat capacity is an example of which property category?", "options": ["Mechanical", "Electrical", "Thermal", "Optical"], "answer": 2}, {"id": 186, "topic": "Mixed", "q": "Dielectric constant is an example of which property category?", "options": ["Mechanical", "Electrical", "Thermal", "Magnetic"], "answer": 1}, {"id": 187, "topic": "Mixed", "q": "Which of the following correctly matches material and primary property advantage?", "options": ["Ceramics \u2013 high ductility", "Metals \u2013 good thermal and electrical conductors", "Polymers \u2013 high density and stiffness", "Ceramics \u2013 good fracture toughness"], "answer": 1}, {"id": 188, "topic": "Mixed", "q": "In the materials science paradigm, which component directly precedes Properties in the sequence?", "options": ["Performance", "Processing", "Characterization", "Cost"], "answer": 1}, {"id": 189, "topic": "Mixed", "q": "Coercivity (resistance to demagnetization) is associated with which property category?", "options": ["Mechanical", "Electrical", "Thermal", "Magnetic"], "answer": 3}, {"id": 190, "topic": "Mixed", "q": "Which of the following is an example showing that an advancement in material understanding drives technology?", "options": ["Language development enabling science", "Automobiles becoming possible with inexpensive steel", "Agricultural development enabling civilization", "Democracy enabling economic growth"], "answer": 1}, {"id": 191, "topic": "Mixed", "q": "Which property category deals with the chemical reactivity of materials?", "options": ["Mechanical", "Thermal", "Optical", "Deteriorative"], "answer": 3}, {"id": 192, "topic": "Mixed", "q": "Microelectromechanical systems (MEMS) are used as:", "options": ["Actuators in smart material systems", "Sensors in smart material systems", "Biomaterial implants", "Nanomaterial fabrication tools"], "answer": 1}, {"id": 193, "topic": "Mixed", "q": "Which statement about piezoelectric ceramics is correct?", "options": ["They expand/contract in response to temperature only", "They expand/contract in response to an applied electric field AND generate an electric field when deformed", "They only respond to magnetic fields", "They generate heat when an electric field is applied"], "answer": 1}, {"id": 194, "topic": "Mixed", "q": "A material with 'lustrous' surface and good electrical conductivity is most likely:", "options": ["A ceramic", "A polymer", "A metal", "A glass"], "answer": 2}, {"id": 195, "topic": "Mixed", "q": "The ability to arrange atoms at the nanoscale to develop new properties represents which approach?", "options": ["Top-down approach", "Bottom-up approach", "Traditional processing", "Casting approach"], "answer": 1}, {"id": 196, "topic": "Mixed", "q": "Which of the following correctly ranks material types from HIGHEST to LOWEST fracture toughness?", "options": ["Ceramics > Metals > Polymers", "Polymers > Ceramics > Metals", "Metals > Polymers > Ceramics", "Ceramics > Polymers > Metals"], "answer": 2}, {"id": 197, "topic": "Mixed", "q": "CFRP composites are used in which of the following applications?", "options": ["Electrical insulation only", "Aircraft, aerospace, high-tech sporting equipment, and automobile bumpers", "Traditional construction only", "Biomedical implants only"], "answer": 1}, {"id": 198, "topic": "Mixed", "q": "Which of the following is NOT a concern with nanomaterials?", "options": ["Absorption into the body through the skin, lungs, and digestive tract", "Potential damage to DNA", "Promotion of lung cancer", "They are always completely safe at all concentrations"], "answer": 3}, {"id": 199, "topic": "Mixed", "q": "The environmental concern about materials processing includes:", "options": ["That it produces too much noise", "That it may produce less pollution in the future", "Production of toxic substances and ecological impact of their disposal", "That natural materials have no environmental impact"], "answer": 2}, {"id": 200, "topic": "Mixed", "q": "In the context of materials science, 'materials by design' refers to:", "options": ["Designing the shape of a finished product", "Designing materials at the atomic level to achieve specific properties", "Selecting materials from a catalog", "Choosing colors for material surfaces"], "answer": 1}];
+
+const TOPIC_COLORS = {
+  "Lec 2": "#4A90D9", "Lec 3": "#7B68EE", "Lec 4": "#48C98E",
+  "Lec 5": "#E8855A", "Mixed": "#D4A843", "All": "#7c6af7"
+};
+const TOPICS = ["All", "Lec 2", "Lec 3", "Lec 4", "Lec 5", "Mixed"];
+
+let filter = "All";
+let pool = [];
+let current = 0;
+let answers = {};
+let flagged = {};
+let quizMode = "practice";
+let lastQuizMode = "practice";
+
+// Build topic buttons
+function buildTopicGrid() {
+  const grid = document.getElementById("topicGrid");
+  grid.innerHTML = "";
+  TOPICS.forEach(t => {
+    const count = t === "All" ? QUESTIONS.length : QUESTIONS.filter(q => q.topic === t).length;
+    const btn = document.createElement("button");
+    btn.className = "topic-btn" + (filter === t ? " active" : "");
+    btn.style.borderLeftColor = TOPIC_COLORS[t] || "#7c6af7";
+    if (filter === t) btn.style.background = TOPIC_COLORS[t] || "#7c6af7";
+    btn.innerHTML = `<span class="count">${count}</span><span class="label">${t === "All" ? "All Topics" : t}</span>`;
+    btn.onclick = () => setFilter(t);
+    grid.appendChild(btn);
+  });
+}
+
+function setFilter(t) {
+  filter = t;
+  buildTopicGrid();
+  const filtered = filter === "All" ? QUESTIONS : QUESTIONS.filter(q => q.topic === filter);
+  document.getElementById("selectedLabel").textContent = filter === "All" ? "All topics" : filter;
+  document.getElementById("selectedCount").textContent = filtered.length;
+}
+
+function startQuiz(mode) {
+  const filtered = filter === "All" ? QUESTIONS : QUESTIONS.filter(q => q.topic === filter);
+  pool = [...filtered].sort(() => Math.random() - 0.5);
+  current = 0;
+  answers = {};
+  flagged = {};
+  quizMode = mode;
+  lastQuizMode = mode;
+  showScreen("quiz");
+  renderQ();
+}
+
+function retryQuiz() { startQuiz(lastQuizMode); }
+
+function getColor() { return TOPIC_COLORS[pool[current]?.topic] || "#7c6af7"; }
+
+function renderQ() {
+  if (!pool.length) return;
+  const q = pool[current];
+  const color = getColor();
+  const pct = Math.round(((current + 1) / pool.length) * 100);
+  const isAnswered = answers[q.id] !== undefined;
+
+  document.getElementById("quizLabel").textContent =
+    (quizMode === "practice" ? "Practice" : "Exam") + " · " + (filter === "All" ? "All Topics" : filter);
+  document.getElementById("quizLabel").style.color = color;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressFill").style.background = color;
+  document.getElementById("qCounter").textContent = `Question ${current + 1} of ${pool.length}`;
+  document.getElementById("qText").textContent = q.q;
+
+  const flagBtn = document.getElementById("flagBtn");
+  flagBtn.classList.toggle("flagged", !!flagged[q.id]);
+  flagBtn.style.color = flagged[q.id] ? "#E8855A" : "";
+
+  const optContainer = document.getElementById("options");
+  optContainer.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    let cls = "";
+    if (isAnswered && quizMode === "practice") {
+      if (i === q.answer) cls = "correct";
+      else if (i === answers[q.id] && i !== q.answer) cls = "wrong";
+    } else if (isAnswered && quizMode === "exam" && i === answers[q.id]) {
+      cls = "selected-exam";
+    }
+    if (cls) btn.classList.add(cls);
+    if (isAnswered) btn.disabled = true;
+    btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65+i)}</span><span>${opt}</span>`;
+    if (isAnswered && quizMode === "practice") {
+      if (i === q.answer) btn.innerHTML += `<i class="ti ti-check opt-icon" style="color:#48c98e"></i>`;
+      else if (i === answers[q.id] && i !== q.answer) btn.innerHTML += `<i class="ti ti-x opt-icon" style="color:#e8554a"></i>`;
+    }
+    btn.onclick = () => selectAnswer(i);
+    optContainer.appendChild(btn);
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  if (isAnswered && quizMode === "practice") {
+    const correct = answers[q.id] === q.answer;
+    fb.style.display = "block";
+    fb.className = "feedback-box " + (correct ? "correct" : "wrong");
+    fb.textContent = correct ? "✓ Correct!" : `✗ Incorrect — Correct answer: ${q.options[q.answer]}`;
+  } else {
+    fb.style.display = "none";
+  }
+
+  document.getElementById("prevBtn").disabled = current === 0;
+  document.getElementById("prevBtn").style.opacity = current === 0 ? "0.35" : "1";
+  const answered = Object.keys(answers).length;
+  document.getElementById("answeredCount").textContent = answered + "/" + pool.length + " answered";
+
+  const nextBtn = document.getElementById("nextBtn");
+  const finishBtn = document.getElementById("finishBtn");
+  const isLast = current === pool.length - 1;
+  if (quizMode === "exam" && isLast && isAnswered) {
+    nextBtn.style.display = "none";
+    finishBtn.style.display = "flex";
+  } else {
+    nextBtn.style.display = "flex";
+    finishBtn.style.display = "none";
+    nextBtn.textContent = isLast ? "Finish" : "Next ";
+    nextBtn.innerHTML = isLast
+      ? `Finish <i class="ti ti-check"></i>`
+      : `Next <i class="ti ti-arrow-right"></i>`;
+    nextBtn.style.background = color;
+  }
+}
+
+function selectAnswer(i) {
+  const q = pool[current];
+  if (answers[q.id] !== undefined) return;
+  answers[q.id] = i;
+  renderQ();
+}
+
+function nextQ() {
+  if (current < pool.length - 1) { current++; renderQ(); }
+  else showResults();
+}
+function prevQ() { if (current > 0) { current--; renderQ(); } }
+function toggleFlag() { const q = pool[current]; flagged[q.id] = !flagged[q.id]; renderQ(); }
+function goMenu() { showScreen("menu"); buildTopicGrid(); setFilter(filter); }
+
+function showResults() {
+  showScreen("results");
+  const score = pool.filter(q => answers[q.id] === q.answer).length;
+  const pct = pool.length ? Math.round((score / pool.length) * 100) : 0;
+  const grade = pct >= 90 ? "Excellent 🎉" : pct >= 75 ? "Good Job!" : pct >= 60 ? "Passing" : "Needs Review";
+  const gColor = pct >= 90 ? "#48C98E" : pct >= 75 ? "#4A90D9" : pct >= 60 ? "#D4A843" : "#E8554A";
+
+  document.getElementById("scorePct").textContent = pct + "%";
+  document.getElementById("scorePct").style.color = gColor;
+  document.getElementById("scoreGrade").textContent = grade;
+  document.getElementById("scoreGrade").style.color = gColor;
+  document.getElementById("scoreSub").textContent = score + " correct out of " + pool.length + " questions";
+
+  const byTopic = {};
+  pool.forEach(q => {
+    if (!byTopic[q.topic]) byTopic[q.topic] = {c: 0, t: 0};
+    byTopic[q.topic].t++;
+    if (answers[q.id] === q.answer) byTopic[q.topic].c++;
+  });
+  const grid = document.getElementById("byTopicGrid");
+  grid.innerHTML = "";
+  Object.entries(byTopic).forEach(([topic, d]) => {
+    const p = Math.round((d.c/d.t)*100);
+    grid.innerHTML += `<div class="by-topic-card">
+      <div class="by-topic-pct" style="color:${TOPIC_COLORS[topic]||'#7c6af7'}">${p}%</div>
+      <div class="by-topic-name">${topic}</div>
+      <div class="by-topic-frac">${d.c}/${d.t}</div>
+    </div>`;
+  });
+}
+
+function showReview() {
+  const list = document.getElementById("reviewList");
+  list.innerHTML = "";
+  pool.forEach((q, i) => {
+    const correct = answers[q.id] === q.answer;
+    const unanswered = answers[q.id] === undefined;
+    const cls = correct ? "r-correct" : unanswered ? "r-skip" : "r-wrong";
+    const icon = correct
+      ? `<i class="ti ti-check" style="color:#48c98e;flex-shrink:0;margin-top:2px"></i>`
+      : unanswered
+      ? `<i class="ti ti-minus" style="color:var(--text3);flex-shrink:0;margin-top:2px"></i>`
+      : `<i class="ti ti-x" style="color:#e8554a;flex-shrink:0;margin-top:2px"></i>`;
+    let extra = "";
+    if (!correct && !unanswered) {
+      extra = `<div class="review-correct-ans">✓ ${q.options[q.answer]}</div>
+               <div class="review-your-ans">✗ ${q.options[answers[q.id]]}</div>`;
+    }
+    list.innerHTML += `<div class="review-item ${cls}">
+      ${icon}
+      <div style="flex:1;min-width:0">
+        <div class="review-q"><span class="review-q-num">Q${i+1}.</span>${q.q}</div>
+        ${extra}
+      </div>
+      <div class="review-topic-tag" style="color:${TOPIC_COLORS[q.topic]||'#7c6af7'}">${q.topic}</div>
+    </div>`;
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+// Init
+buildTopicGrid();
+setFilter("All");
+</script>
+</body>
+</html>
